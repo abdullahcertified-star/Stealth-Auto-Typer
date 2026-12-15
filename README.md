@@ -14,7 +14,7 @@ A privacy-focused Windows desktop auto-typer, writing toolkit, and built-in stea
   - Variable word/letter timing (`Realistic Patterns`), sentence pauses, natural breaks, `IDE Smart Indent`, `Paste Mode`, and scheduled finish durations.
   - **Write It Max**: Complexity-based hesitation, per-sentence confidence variability, and occasional simulated decoy rewrites.
 - **Hide from Screen Recorders (`WDA_EXCLUDEFROMCAPTURE`)**: Enabled by default so the app window stays visible on your monitor while remaining invisible to OBS, Windows Screen Recorder, and screen-sharing tools.
-- **Built-in Stealth Browser (`stealth_browser.py`)**: Edge WebView2 browser excluded from screen capture, with persistent login/cookie storage (`~/.writeit_browser`).
+- **Built-in Stealth Browser (`stealth_browser.py`)**: Edge WebView2 browser excluded from screen capture, with a built-in navigation & search bar (`←`, `→`, `↻`, `⌂`, URL/Search box, `Go`), persistent login/cookie storage (`~/.writeit_browser`), and standalone `Alt + W` / `F1` hide/show hotkeys.
 - **Text Cleaner, AI Check & Apollo/Humanizer**: Remove hidden Unicode watermarks, strip Markdown, normalize quotes/dashes, check AI patterns offline, and import `.txt`, `.docx`, `.pdf`, or code files.
 
 ---
