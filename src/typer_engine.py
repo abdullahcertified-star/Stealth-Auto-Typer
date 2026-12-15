@@ -408,7 +408,7 @@ class AutoTyperEngine:
             # Reserve ~15% for pauses/breaks
             typing_sec = max(5.0, target_sec * 0.85)
             derived_wpm = (total_len / 5.0) / (typing_sec / 60.0)
-            base_wpm = max(12.0, min(500.0, derived_wpm))
+            base_wpm = max(12.0, min(2000.0, derived_wpm))
 
         sentences = split_sentences(self._text)
         total_sentences = max(1, len(sentences))
@@ -428,7 +428,7 @@ class AutoTyperEngine:
                 total_len = len(current_text)
                 cfg = self._config
                 if cfg.schedule_minutes <= 0:
-                    base_wpm = max(20.0, min(500.0, cfg.wpm))
+                    base_wpm = max(20.0, min(2000.0, cfg.wpm))
 
             sentence = sentences[sent_idx]
             conf_label, conf_mult = ("normal", 1.0)
@@ -488,9 +488,10 @@ class AutoTyperEngine:
                 with self._lock:
                     cfg = self._config
                     if cfg.schedule_minutes <= 0:
-                        base_wpm = max(20.0, min(500.0, cfg.wpm))
+                        base_wpm = max(20.0, min(2000.0, cfg.wpm))
                         eff_wpm = base_wpm * conf_mult
                         eff_cps = (eff_wpm * 5.0) / 60.0
+                dwell = 0.0 if eff_wpm >= 600 else min(0.035, 0.25 / max(1.0, eff_cps))
 
                 if tok.isspace():
                     for ch in tok:
@@ -576,7 +577,7 @@ class AutoTyperEngine:
                     delay = self._type_char_delay(ch, prev_ch, word_len, eff_cps)
                     already_typed, _ = self._maybe_make_typo(tok, i, delay)
                     if not already_typed:
-                        send_unicode_char(ch)
+                        send_unicode_char(ch, dwell=dwell)
 
                     with self._lock:
                         self._cursor += 1

@@ -16,6 +16,7 @@ import pyperclip
 from src.file_loader import load_text_from_file
 from src.text_tools import (
     CleanOptions,
+    align_text,
     call_llm_assistant,
     clean_text,
     detect_ai_patterns,
@@ -131,14 +132,6 @@ class WriteItApp(ctk.CTk):
         self.after(150, self._toggle_capture_exclusion)
         self.after(600, self._toggle_capture_exclusion)
 
-        ctk.CTkButton(
-            header,
-            text="Stealth Browser",
-            width=115,
-            height=28,
-            command=self._open_stealth_browser,
-        ).pack(side="right", padx=(6, 6), pady=10)
-
         # Hotkey banner
         hotkey_bar = ctk.CTkLabel(
             self,
@@ -198,6 +191,25 @@ class WriteItApp(ctk.CTk):
         ).pack(side="right")
         self.after(200, self._refresh_window_list)
 
+        # Alignment Row (Left / Center / Right / Code 4-Space)
+        align_row = ctk.CTkFrame(self.tab_typer, fg_color="transparent")
+        align_row.pack(fill="x", padx=6, pady=(0, 6))
+        ctk.CTkLabel(align_row, text="Align:", font=ctk.CTkFont(size=12, weight="bold")).pack(side="left", padx=(0, 8))
+        for al_lbl, al_mode in [
+            ("Left", "left"),
+            ("Center", "center"),
+            ("Right", "right"),
+            ("Code 4-Sp", "code_4sp"),
+        ]:
+            ctk.CTkButton(
+                align_row,
+                text=al_lbl,
+                width=78,
+                height=26,
+                font=ctk.CTkFont(size=11),
+                command=lambda m=al_mode: self._apply_alignment(m),
+            ).pack(side="left", padx=3)
+
         # Main Text Box
         self.text_box = ctk.CTkTextbox(self.tab_typer, height=210, wrap="word", font=ctk.CTkFont(size=13))
         self.text_box.pack(fill="both", expand=True, padx=6, pady=(0, 8))
@@ -215,7 +227,7 @@ class WriteItApp(ctk.CTk):
         self.wpm_lbl = ctk.CTkLabel(r1, text="Speed (WPM):", width=95, anchor="w")
         self.wpm_lbl.pack(side="left")
         ctk.CTkSlider(
-            r1, from_=20, to=500, number_of_steps=96, variable=self.wpm_var, command=self._on_wpm_slider
+            r1, from_=20, to=2000, number_of_steps=198, variable=self.wpm_var, command=self._on_wpm_slider
         ).pack(side="left", fill="x", expand=True, padx=(4, 6))
         self.wpm_entry = ctk.CTkEntry(r1, width=54, justify="center")
         self.wpm_entry.insert(0, "75")
@@ -237,9 +249,9 @@ class WriteItApp(ctk.CTk):
         for preset_lbl, preset_wpm in [
             ("Slow (45)", 45),
             ("Human (75)", 75),
-            ("Fast (150)", 150),
-            ("Turbo (300)", 300),
-            ("Max (500)", 500),
+            ("Fast (200)", 200),
+            ("Turbo (600)", 600),
+            ("Max (2000)", 2000),
         ]:
             ctk.CTkButton(
                 r1b,
@@ -325,7 +337,17 @@ class WriteItApp(ctk.CTk):
             state="disabled",
             command=self._stop_typing,
         )
-        self.stop_btn.pack(side="left")
+        self.stop_btn.pack(side="left", padx=(0, 8))
+
+        ctk.CTkButton(
+            ctrl_row,
+            text="Stealth Browser",
+            width=120,
+            height=36,
+            fg_color="#334155",
+            hover_color="#1E293B",
+            command=self._open_stealth_browser,
+        ).pack(side="left")
 
         self.status_lbl = ctk.CTkLabel(ctrl_row, text="Ready", font=ctk.CTkFont(size=12))
         self.status_lbl.pack(side="right", padx=6)
@@ -520,14 +542,14 @@ class WriteItApp(ctk.CTk):
             self.target_window_var.set("Auto (Active Window)")
 
     def _set_wpm(self, wpm: int) -> None:
-        clamped = max(20, min(500, int(wpm)))
+        clamped = max(20, min(2000, int(wpm)))
         self.wpm_var.set(clamped)
         self.wpm_entry.delete(0, "end")
         self.wpm_entry.insert(0, str(clamped))
         self._on_setting_change()
 
     def _on_wpm_slider(self, val: float) -> None:
-        wpm = max(20, min(500, int(round(val))))
+        wpm = max(20, min(2000, int(round(val))))
         self.wpm_entry.delete(0, "end")
         self.wpm_entry.insert(0, str(wpm))
         self._on_setting_change()
@@ -576,6 +598,19 @@ class WriteItApp(ctk.CTk):
             self._refresh_metrics()
         except Exception as exc:
             messagebox.showerror("Import Error", f"Could not read file:\n{exc}")
+
+    def _apply_alignment(self, mode: str) -> None:
+        text = self._get_typer_text()
+        if not text:
+            return
+        aligned = align_text(text, mode)
+        self.text_box.delete("1.0", "end")
+        self.text_box.insert("1.0", aligned)
+        justify = mode if mode in ("left", "center", "right") else "left"
+        self.text_box.tag_configure("align", justify=justify)
+        self.text_box.tag_add("align", "1.0", "end")
+        self._refresh_metrics()
+        self.status_lbl.configure(text=f"Aligned: {mode}")
 
     def _quick_clean_typer(self) -> None:
         text = self._get_typer_text()

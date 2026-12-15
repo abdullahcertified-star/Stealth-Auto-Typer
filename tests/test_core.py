@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ctypes
 
-from src.text_tools import CleanOptions, clean_text, detect_ai_patterns, humanize_offline
+from src.text_tools import CleanOptions, align_text, clean_text, detect_ai_patterns, humanize_offline
 from src.typer_engine import TypingConfig, estimate_duration_seconds, sentence_complexity, split_sentences
 from src.win_input import INPUT
 
@@ -77,7 +77,7 @@ def test_engine_mistakes_patterns_pauses_and_breaks(monkeypatch) -> None:
     sleeps: list[float] = []
     statuses: list[str] = []
 
-    def fake_send_char(ch: str) -> None:
+    def fake_send_char(ch: str, dwell: float | None = None) -> None:
         typed_buffer.append(ch)
 
     def fake_backspace(count: int = 1) -> None:
@@ -118,3 +118,11 @@ def test_engine_mistakes_patterns_pauses_and_breaks(monkeypatch) -> None:
     assert backspaces > 0, "Expected self-correcting typos to emit backspaces"
     assert any("Natural break" in s for s in statuses), "Expected natural break on 850+ char run"
     assert any(0.24 <= s <= 0.76 for s in sleeps), "Expected sentence pauses"
+
+
+def test_align_text_modes() -> None:
+    sample = "\tdef foo():\n  \t  return 1  "
+    assert align_text(sample, "code_4sp") == "    def foo():\n        return 1"
+    assert align_text("  hi\n    there", "left") == "hi\nthere"
+    assert align_text("hi\nthere", "right") == "   hi\nthere"
+    assert align_text("hi\nthere", "center") == "  hi \nthere"

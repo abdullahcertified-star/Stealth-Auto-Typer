@@ -125,6 +125,24 @@ def clean_text(text: str, opts: CleanOptions) -> CleanResult:
     return CleanResult(cleaned_text=out, changes=changes)
 
 
+def align_text(text: str, mode: str) -> str:
+    """Align text/code lines ('left', 'center', 'right', or 'code_4sp')."""
+    if not text:
+        return text
+    lines = text.splitlines()
+    if mode == "left":
+        return "\n".join(line.lstrip() for line in lines)
+    if mode == "code_4sp":
+        # Convert tabs to 4 spaces and strip trailing whitespace per line
+        return "\n".join(line.replace("\t", "    ").rstrip() for line in lines)
+    max_len = max((len(line.strip()) for line in lines), default=0)
+    if mode == "center":
+        return "\n".join(line.strip().center(max_len) if line.strip() else "" for line in lines)
+    if mode == "right":
+        return "\n".join(line.strip().rjust(max_len) if line.strip() else "" for line in lines)
+    return text
+
+
 def detect_ai_patterns(text: str) -> tuple[int, str, list[str]]:
     """Heuristic AI-pattern & watermark analyzer. Returns (score 0-100, label, reasons)."""
     if not text.strip():
