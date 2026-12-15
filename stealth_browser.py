@@ -220,6 +220,8 @@ def main() -> None:
         width=1120,
         height=760,
         resizable=True,
+        text_select=True,
+        zoomable=True,
     )
 
     def _on_shown() -> None:
