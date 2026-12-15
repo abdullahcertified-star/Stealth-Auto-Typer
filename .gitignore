@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+config.json
+.env
+.browser_profile/
+dist/
+build/
+*.spec
