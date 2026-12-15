@@ -43,22 +43,16 @@ git clone https://github.com/abdullahcertified-star/Stealth-Auto-Typer.git
 cd Stealth-Auto-Typer
 ```
 
-### 2. Create a Virtual Environment & Install Dependencies
+### 2. Run the Application (Auto-Setup Included)
+Just **double-click** `Launch WriteIt.bat` or `Launch Stealth Browser.bat`.
+On the first run (or if any library is missing), the launcher automatically creates `.venv` and installs all dependencies from `requirements.txt`.
+
+Or run manually from PowerShell:
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
 ```
-
-### 3. Run the Application
-- **Launch WriteIt Desktop**: Double-click `Launch WriteIt.bat` or run:
-  ```powershell
-  .\.venv\Scripts\python.exe main.py
-  ```
-- **Launch Stealth Browser standalone**: Double-click `Launch Stealth Browser.bat` or run:
-  ```powershell
-  .\.venv\Scripts\python.exe stealth_browser.py
-  ```
 
 ### 4. Run Tests
 ```powershell
